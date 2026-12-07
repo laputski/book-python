@@ -1,5 +1,5 @@
 {
- "built_at": "2026-11-30",
+ "built_at": "2026-12-07",
  "count": 76,
  "levels": {
   "adaptive_rag": "L3",
@@ -49,7 +49,7 @@
   "pathrag": "L3",
   "pixelrag": "L1",
   "poison_rag": "L3",
-  "poisonedrag": "L1",
+  "poisonedrag": "L2",
   "qdrant": "L5",
   "ra_cm3": "L2",
   "ra_dit": "L2",

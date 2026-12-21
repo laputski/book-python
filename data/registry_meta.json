@@ -1,5 +1,5 @@
 {
- "built_at": "2026-12-14",
+ "built_at": "2026-12-21",
  "count": 76,
  "levels": {
   "adaptive_rag": "L3",
@@ -54,7 +54,7 @@
   "ra_cm3": "L2",
   "ra_dit": "L2",
   "ra_isf": "L3",
-  "raft": "L1",
+  "raft": "L2",
   "rag_anything": "L1",
   "rag_as_memory": "L2",
   "rag_fusion": "L0",

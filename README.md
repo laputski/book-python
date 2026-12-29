@@ -39,7 +39,7 @@ maturity level stated and machine-checked.
 | `build.sh` | assembles the book, substituting the registry build date |
 | `examples/` | listings of both locales extracted from the book, plus typed stubs |
 | `check_examples.sh` | full listing verification: parse, ruff, mypy, tests |
-| `tests/` | run the listings with intricate run-time behaviour; compare the two locales; check in headless Chrome that the table of contents follows the text |
+| `tests/` | run the listings with intricate run-time behaviour; compare the two locales; check the site icons and, in headless Chrome, that the table of contents follows the text |
 | `data/anchors.json` | what the book claims about registry records and Python versions |
 | `data/registry_meta.json` | RAG World registry summary as of the last sync |
 | `tools/fetch_registry.py` | fetches the registry summary |

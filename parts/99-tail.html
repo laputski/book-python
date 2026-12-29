@@ -397,8 +397,7 @@ function endJump() {
   if (!arrived) markHere();
 }
 function jumpTo(el) {
-  const head = heads.filter(h => h === el || h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).pop();
-  if (!head) return;
+  const head = heads.filter(h => h === el || h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).pop() || heads[0];
   jump = head;
   markHere(head);
   clearTimeout(settle);

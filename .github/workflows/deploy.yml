@@ -35,6 +35,7 @@ jobs:
           ./build.sh
           mkdir -p dist
           cp rag-python-advanced.html dist/index.html
+          cp -R assets dist/assets
 
       - name: Enable Pages if not enabled yet
         uses: actions/configure-pages@v5

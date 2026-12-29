@@ -102,12 +102,18 @@ addEventListener("load", async () => {
     watch.observe(rail, { subtree: true, attributes: true, attributeFilter: ["class"] });
     link("ch-14").click(); await rest(); watch.disconnect();
     out.passed = [...met].filter(id => id && id !== "ch-14");
+    // The title in the top bar leads back to the very start.
+    met.clear(); watch.observe(rail, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    document.querySelector(".topbar .brand").click(); await rest(); watch.disconnect();
+    out.home = [scrollY, idOf(here()), [...met].filter(id => id && id !== "ch-0")];
   } catch (e) { out.error = String(e && e.stack || e); }
   // Every chapter has been visited by now, so every chapter carries a visible tick.
   out.unticked = [...rail.querySelectorAll("ol:not(.sub) > li > a")].filter(a => {
     const tick = getComputedStyle(a.querySelector(".n"), "::after");
     return !tick.content.includes("\u2713") || tick.visibility !== "visible";
   }).map(idOf);
+  out.broken = [...document.querySelectorAll('a[href^="#"]')].map(a => a.getAttribute("href"))
+    .filter(h => h.length > 1 && !document.getElementById(h.slice(1)));
   await fetch("/result", { method: "POST", body: JSON.stringify(out) });
 });
 </script>"""
@@ -213,3 +219,11 @@ def test_progress_bar_spans_the_whole_book(probe):
 
 def test_visited_chapters_carry_a_visible_tick(probe):
     assert probe["unticked"] == []
+
+
+def test_title_leads_to_the_start_of_the_book(probe):
+    assert probe["home"] == [0, "ch-0", []]
+
+
+def test_every_internal_link_has_a_target(probe):
+    assert probe["broken"] == []

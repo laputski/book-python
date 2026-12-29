@@ -1,3 +1,4 @@
+<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Продвинутый Python для RAG</title>
@@ -150,11 +151,14 @@ html[lang="en"] .src::before{content:"source: "}
 .rail a{display:flex; gap:.55rem; padding:.3rem 1.25rem .3rem 1.1rem; color:var(--muted);
   text-decoration:none; border-left:2px solid transparent; line-height:1.4}
 .rail a:hover{color:var(--text); background:var(--sunk)}
-.rail a.here{color:var(--text); font-weight:500; border-left-color:var(--accent); background:var(--accent-bg)}
+.rail a.here{color:var(--text); border-left-color:var(--accent); background:var(--accent-bg)}
 .rail a .n{font-family:var(--mono); font-size:.72rem; color:var(--faint); min-width:1.9em;
   white-space:nowrap; font-variant-numeric:tabular-nums; flex:none}
 .rail a.here .n{color:var(--accent)}
-.rail a.done .n::after{content:"✓"; color:var(--sB); margin-left:.2em}
+/* Место под отметку занято заранее, иначе её появление переносит строки и сдвигает пункты. */
+.rail ol:not(.sub)>li>a .n{min-width:2.3em}
+.rail ol:not(.sub)>li>a .n::after{content:"✓"; color:var(--sB); margin-left:.2em; visibility:hidden}
+.rail ol:not(.sub)>li>a.done .n::after{visibility:visible}
 .rail .sub a{padding-left:2.9rem; font-size:.78rem}
 @media (max-width:1023px){
   .rail{position:fixed; top:3.25rem; left:0; width:min(20rem,86vw); z-index:70; background:var(--paper);
@@ -206,7 +210,6 @@ abbr{text-decoration:none; border-bottom:1px dotted var(--faint); cursor:help}
 .meta b{color:var(--text); font-weight:500}
 
 /* ── Заголовок главы ── */
-.chapter{scroll-margin-top:4.5rem}
 .chead{margin:4.5rem 0 1.6rem; padding-top:2rem; border-top:2px solid var(--text)}
 .chead:first-of-type{margin-top:2.5rem}
 .chead .row{display:flex; align-items:baseline; justify-content:space-between; gap:1rem; flex-wrap:wrap}
@@ -319,7 +322,7 @@ figure.code:not([data-open="true"]) .foldbar .less{display:none}
 
 /* ── Таблицы ── */
 .tw{overflow-x:auto; margin:1.6rem 0; border:1px solid var(--line); border-radius:6px}
-table{border-collapse:collapse; width:100%; font-family:var(--sans); font-size:.84rem; background:var(--paper)}
+table{line-height:normal; border-collapse:collapse; width:100%; font-family:var(--sans); font-size:.84rem; background:var(--paper)}
 th,td{text-align:left; padding:.5rem .75rem; border-bottom:1px solid var(--line); vertical-align:top}
 thead th{background:var(--sunk); font-weight:600; font-size:.74rem; letter-spacing:.04em;
   text-transform:uppercase; color:var(--muted); white-space:nowrap}
@@ -13057,6 +13060,7 @@ function setLevel(next) {
   store.set("level", String(level));
   document.querySelectorAll("[data-reveal]").forEach(el => el.removeAttribute("data-reveal"));
   applyLevel();
+  markHere();
 }
 levelBtns.forEach(b => b.addEventListener("click", () => setLevel(+b.dataset.lvl)));
 
@@ -13231,42 +13235,92 @@ rail.querySelectorAll("a").forEach(a => railLinks.set(a.getAttribute("href").sli
 
 /* ── Слежение за положением ─────────────────────────────────────────────── */
 let currentChapter = sections[0];
-const heads = Array.from(main.querySelectorAll("section.chapter, h3[id]"));
+const heads = Array.from(main.querySelectorAll("section.chapter, h3[id]")).filter(el => railLinks.has(el.id));
 const seen = new Set((store.get("done", "") || "").split(",").filter(Boolean));
+// Заголовок, скрытый уровнем подробности, имеет нулевые координаты и в расчёт не идёт.
+const isShown = el => el.getClientRects().length > 0;
+// Переход по ссылке ставит заголовок на отступ scroll-padding-top. Линия чтения проходит ниже:
+// раздел становится текущим, когда его заголовок поднялся в верхнюю четверть окна.
+const landing = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
 
-function markHere() {
-  let best = null, bestTop = -Infinity;
-  for (const el of heads) {
-    const top = el.getBoundingClientRect().top;
-    if (top <= 120 && top > bestTop) { bestTop = top; best = el; }
+function headOnScreen() {
+  const page = document.documentElement;
+  const shown = heads.filter(isShown);
+  // Последние разделы могут не доставать до линии чтения: ниже страницу уже не прокрутить.
+  if (scrollY > 0 && scrollY + page.clientHeight >= page.scrollHeight - 2) return shown[shown.length - 1];
+  const line = Math.max(landing() + 40, innerHeight / 4);
+  let best = shown[0];
+  for (const el of shown) {
+    if (el.getBoundingClientRect().top > line) break;
+    best = el;
   }
-  if (!best) best = heads[0];
-  const sec = best.classList && best.classList.contains("chapter") ? best : best.closest("section.chapter");
-  if (sec) {
-    currentChapter = sec;
-    seen.add(sec.id);
-    store.set("done", Array.from(seen).join(","));
-  }
-  rail.querySelectorAll("a.here").forEach(a => a.classList.remove("here"));
-  rail.querySelectorAll("ol.sub").forEach(o => o.hidden = true);
-  const secLink = sec ? railLinks.get(sec.id) : null;
-  if (secLink) {
-    secLink.classList.add("here");
-    const sub = secLink.parentElement.querySelector("ol.sub");
-    if (sub) sub.hidden = false;
-  }
-  if (best.id && railLinks.has(best.id) && best !== sec) railLinks.get(best.id).classList.add("here");
-  railLinks.forEach((a, id) => { if (seen.has(id)) a.classList.add("done"); });
+  return best;
+}
 
+let hereId = "";
+function markHere(target) {
   const h = document.documentElement;
   const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
   document.getElementById("progress").style.width = (p * 100).toFixed(1) + "%";
+
+  const best = target || headOnScreen();
+  if (!best || best.id === hereId) return;
+  hereId = best.id;
+  const sec = best.closest("section.chapter");
+  const link = railLinks.get(best.id), secLink = railLinks.get(sec.id);
+  currentChapter = sec;
+  seen.add(sec.id);
+  store.set("done", Array.from(seen).join(","));
+  seen.forEach(id => { if (railLinks.has(id)) railLinks.get(id).classList.add("done"); });
+
+  // Перечень разделов прежней главы сворачивается, и пункты под ним сдвигаются.
+  // Прокрутка оглавления возвращает пункт главы на прежнее место экрана.
+  const before = secLink.getBoundingClientRect().top;
+  rail.querySelectorAll("a.here").forEach(a => a.classList.remove("here"));
+  secLink.classList.add("here");
+  link.classList.add("here");
+  const sub = secLink.parentElement.querySelector("ol.sub");
+  rail.querySelectorAll("ol.sub").forEach(o => o.hidden = o !== sub);
+  rail.scrollTop += secLink.getBoundingClientRect().top - before;
+
+  const box = rail.getBoundingClientRect(), r = link.getBoundingClientRect();
+  const pad = box.height * .15;
+  if (r.top < box.top + pad) rail.scrollTop -= box.top + pad - r.top;
+  else if (r.bottom > box.bottom - pad) rail.scrollTop += r.bottom - box.bottom + pad;
 }
+
+// Пока идёт плавный переход по ссылке, выделен пункт назначения, а не разделы по пути к нему.
+let jump = null, settle = 0;
+function endJump() {
+  const r = jump.getBoundingClientRect();
+  const arrived = isShown(jump) && r.bottom > 0 && r.top < innerHeight;
+  jump = null;
+  if (!arrived) markHere();
+}
+function jumpTo(el) {
+  const head = heads.filter(h => h === el || h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).pop();
+  if (!head) return;
+  jump = head;
+  markHere(head);
+  clearTimeout(settle);
+  settle = setTimeout(endJump, 300);
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const t = document.getElementById(a.getAttribute("href").slice(1));
+  if (t) jumpTo(t);
+});
+
 let ticking = false;
-addEventListener("scroll", () => {
-  if (ticking) return; ticking = true;
-  requestAnimationFrame(() => { markHere(); ticking = false; });
-}, { passive: true });
+function follow() {
+  if (jump) { clearTimeout(settle); settle = setTimeout(endJump, 150); }
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => { markHere(jump); ticking = false; });
+}
+addEventListener("scroll", follow, { passive: true });
+addEventListener("resize", follow, { passive: true });
 
 /* ── Номера разделов для ссылок и печати ────────────────────────────────── */
 function refOf(id) {
@@ -13422,6 +13476,9 @@ function reveal(id) {
   if (!sec) return;
   sec.setAttribute("data-reveal", "");
   applyLevel();
+  // Браузер искал цель, пока она была скрыта, поэтому прокрутка выполняется после раскрытия.
+  t.scrollIntoView({ block: "start" });
+  jumpTo(t);
   toast(L.toastReveal);
 }
 addEventListener("hashchange", () => reveal(location.hash.slice(1)));
@@ -13626,13 +13683,14 @@ addEventListener("keydown", e => {
   if (e.code === "Slash" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openSearch(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const step = (dir, list) => {
-    const items = Array.from(main.querySelectorAll(list));
-    const y = scrollY + 130;
-    let idx = items.findIndex(el => el.getBoundingClientRect().top + scrollY > y + 4);
-    if (dir < 0) idx = idx <= 0 ? items.length - 1 : idx - 1;
-    else if (idx < 0) idx = items.length - 1;
-    const t = items[Math.max(0, Math.min(items.length - 1, idx))];
-    if (t) { reveal(t.id); t.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    const items = Array.from(main.querySelectorAll(list)).filter(isShown);
+    const line = landing() + 4;
+    const next = items.findIndex(el => el.getBoundingClientRect().top > line);
+    const at = (next < 0 ? items.length : next) - 1;
+    // Шаг назад из середины раздела ведёт к его началу, а от начала к предыдущему разделу.
+    const inside = at >= 0 && items[at].getBoundingClientRect().top < line - 8;
+    const t = items[Math.max(0, Math.min(items.length - 1, dir > 0 ? at + 1 : inside ? at : at - 1))];
+    if (t) { jumpTo(t); t.scrollIntoView({ behavior: "smooth", block: "start" }); }
   };
   if (e.code === "KeyJ") { e.preventDefault(); step(1, "h3[id], section.chapter"); }
   if (e.code === "KeyK") { e.preventDefault(); step(-1, "h3[id], section.chapter"); }

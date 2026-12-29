@@ -1,3 +1,4 @@
+<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Продвинутый Python для RAG</title>
@@ -150,11 +151,14 @@ html[lang="en"] .src::before{content:"source: "}
 .rail a{display:flex; gap:.55rem; padding:.3rem 1.25rem .3rem 1.1rem; color:var(--muted);
   text-decoration:none; border-left:2px solid transparent; line-height:1.4}
 .rail a:hover{color:var(--text); background:var(--sunk)}
-.rail a.here{color:var(--text); font-weight:500; border-left-color:var(--accent); background:var(--accent-bg)}
+.rail a.here{color:var(--text); border-left-color:var(--accent); background:var(--accent-bg)}
 .rail a .n{font-family:var(--mono); font-size:.72rem; color:var(--faint); min-width:1.9em;
   white-space:nowrap; font-variant-numeric:tabular-nums; flex:none}
 .rail a.here .n{color:var(--accent)}
-.rail a.done .n::after{content:"✓"; color:var(--sB); margin-left:.2em}
+/* Место под отметку занято заранее, иначе её появление переносит строки и сдвигает пункты. */
+.rail ol:not(.sub)>li>a .n{min-width:2.3em}
+.rail ol:not(.sub)>li>a .n::after{content:"✓"; color:var(--sB); margin-left:.2em; visibility:hidden}
+.rail ol:not(.sub)>li>a.done .n::after{visibility:visible}
 .rail .sub a{padding-left:2.9rem; font-size:.78rem}
 @media (max-width:1023px){
   .rail{position:fixed; top:3.25rem; left:0; width:min(20rem,86vw); z-index:70; background:var(--paper);
@@ -206,7 +210,6 @@ abbr{text-decoration:none; border-bottom:1px dotted var(--faint); cursor:help}
 .meta b{color:var(--text); font-weight:500}
 
 /* ── Заголовок главы ── */
-.chapter{scroll-margin-top:4.5rem}
 .chead{margin:4.5rem 0 1.6rem; padding-top:2rem; border-top:2px solid var(--text)}
 .chead:first-of-type{margin-top:2.5rem}
 .chead .row{display:flex; align-items:baseline; justify-content:space-between; gap:1rem; flex-wrap:wrap}
@@ -319,7 +322,7 @@ figure.code:not([data-open="true"]) .foldbar .less{display:none}
 
 /* ── Таблицы ── */
 .tw{overflow-x:auto; margin:1.6rem 0; border:1px solid var(--line); border-radius:6px}
-table{border-collapse:collapse; width:100%; font-family:var(--sans); font-size:.84rem; background:var(--paper)}
+table{line-height:normal; border-collapse:collapse; width:100%; font-family:var(--sans); font-size:.84rem; background:var(--paper)}
 th,td{text-align:left; padding:.5rem .75rem; border-bottom:1px solid var(--line); vertical-align:top}
 thead th{background:var(--sunk); font-weight:600; font-size:.74rem; letter-spacing:.04em;
   text-transform:uppercase; color:var(--muted); white-space:nowrap}

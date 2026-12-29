@@ -5,4 +5,9 @@ import asyncio
 
 async def commit_safely(tx: Transaction) -> None:
     # Cancellation mid-commit would leave the transaction in limbo.
-    await asyncio.shield(tx.commit())
+    task = asyncio.create_task(tx.commit())
+    try:
+        await asyncio.shield(task)
+    except asyncio.CancelledError:
+        await task                    # wait for the commit to finish first
+        raise

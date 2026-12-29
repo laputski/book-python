@@ -5,4 +5,9 @@ import asyncio
 
 async def commit_safely(tx: Transaction) -> None:
     # Отмена во время подтверждения оставила бы транзакцию в неопределённом виде.
-    await asyncio.shield(tx.commit())
+    task = asyncio.create_task(tx.commit())
+    try:
+        await asyncio.shield(task)
+    except asyncio.CancelledError:
+        await task                    # сначала дожидаемся подтверждения
+        raise

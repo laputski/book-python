@@ -3,10 +3,10 @@ from pydantic import BaseModel, Field
 
 class DraftScore(BaseModel):
     draft_index: Annotated[int, Field(ge=0, description="номер черновика")]
+    problem: Annotated[str | None, Field(default=None, max_length=200,
+                                        description="недостаток черновика, если он есть")]
     supported: Annotated[bool, Field(description="опирается ли на приведённые фрагменты")]
     score: Annotated[float, Field(ge=0.0, le=1.0, description="пригодность ответа")]
-    problem: Annotated[str | None, Field(default=None, max_length=200,
-                                        description="что именно не так, если не так")]
 
 class Verdict(BaseModel):
     """Оценка черновиков и выбор лучшего."""

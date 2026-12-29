@@ -173,14 +173,14 @@
    ]
   },
   "dspy": {
-   "level": "L1",
+   "level": "L2",
    "kind": "illustration",
    "chapters": [
-    14,
     "B"
    ]
   }
  },
  "python_baseline": "3.13",
- "python_mentioned_max": "3.14"
+ "baseline_reviewed": "2026-12-29",
+ "python_mentioned_max": "3.15"
 }

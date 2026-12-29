@@ -9,35 +9,21 @@ class Closeable(Protocol):
 class Pool[C: Closeable]:
     def __init__(self, factory: Callable[[], Awaitable[C]], size: int = 8) -> None:
         self._factory = factory
-        self._free: asyncio.LifoQueue[C] = asyncio.LifoQueue(maxsize=size)
-        self._created = 0
-        self._size = size
-        self._guard = asyncio.Lock()
+        self._free: list[C] = []                   # healthy connections without an owner
+        self._slots = asyncio.Semaphore(size)      # how many may be handed out at once
 
     @asynccontextmanager
     async def acquire(self) -> AsyncIterator[C]:
-        conn = await self._take()
-        broken = False
-        try:
-            yield conn
-        except ConnectionError:
-            broken = True
-            raise
-        finally:
-            if broken:
-                await self._discard(conn)
-            else:
-                self._free.put_nowait(conn)
-
-    async def _discard(self, conn: C) -> None:
-        self._created -= 1               # the slot frees up for a new connection
-        await conn.aclose()
-
-    async def _take(self) -> C:
-        if not self._free.empty():
-            return self._free.get_nowait()
-        async with self._guard:
-            if self._created < self._size:
-                self._created += 1
-                return await self._factory()
-        return await self._free.get()          # wait for someone else's release
+        async with self._slots:
+            conn = self._free.pop() if self._free else await self._factory()
+            broken = False
+            try:
+                yield conn
+            except (ConnectionError, asyncio.CancelledError):
+                broken = True
+                raise
+            finally:
+                if broken:
+                    await conn.aclose()
+                else:
+                    self._free.append(conn)

@@ -8,5 +8,5 @@ def make_chunk(row: dict) -> Chunk:
         id=row["id"],
         doc_id=sys.intern(row["doc_id"]),      # немного различных значений
         text=row["text"],                      # почти все различны: не разделяем
-        context=sys.intern(row["context"]),    # повторяется в пределах документа
+        context=row["context"],                # своё пояснение у каждого фрагмента
     )

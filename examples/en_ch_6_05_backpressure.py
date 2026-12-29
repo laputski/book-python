@@ -3,19 +3,24 @@ from collections.abc import AsyncIterator
 
 async def with_backpressure(source: AsyncIterator[str],
                             capacity: int = 8) -> AsyncIterator[str]:
-    queue: asyncio.Queue[str | None] = asyncio.Queue(maxsize=capacity)
+    queue: asyncio.Queue[str] = asyncio.Queue(maxsize=capacity)
 
     async def pump() -> None:
         try:
             async for part in source:
                 await queue.put(part)          # waits when the queue is full
         finally:
-            await queue.put(None)              # end-of-stream marker
+            queue.shutdown()                   # no more parts will come
 
-    async with asyncio.TaskGroup() as group:
-        group.create_task(pump())
+    task = asyncio.create_task(pump())
+    try:
         while True:
-            item = await queue.get()
-            if item is None:
+            try:
+                part = await queue.get()
+            except asyncio.QueueShutDown:
                 break
-            yield item
+            yield part
+        await task                             # a source failure surfaces here
+    finally:
+        task.cancel()
+        await asyncio.wait({task})

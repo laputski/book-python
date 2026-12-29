@@ -2,11 +2,11 @@ import numpy as np
 from scipy.sparse import csr_matrix
 
 def personalized_rank(adjacency: csr_matrix, seeds: np.ndarray,
-                      alpha: float = 0.85, iterations: int = 30,
+                      alpha: float = 0.85, iterations: int = 100,
                       tolerance: float = 1e-6) -> np.ndarray:
     """Степенной метод: повторное умножение вектора на матрицу переходов."""
-    out_degree = np.asarray(adjacency.sum(axis=1)).ravel()
-    np.maximum(out_degree, 1.0, out=out_degree)
+    out_degree = np.asarray(adjacency.sum(axis=1), dtype=np.float64).ravel()
+    out_degree[out_degree == 0.0] = 1.0
     transition = adjacency.multiply(1.0 / out_degree[:, None]).tocsr()
 
     restart = seeds / max(seeds.sum(), 1e-12)

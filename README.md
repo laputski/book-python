@@ -38,7 +38,8 @@ maturity level stated and machine-checked.
 | `parts/` | sources: shell, Russian locale, English locale, page script |
 | `build.sh` | assembles the book, substituting the registry build date |
 | `examples/` | listings of both locales extracted from the book, plus typed stubs |
-| `check_examples.sh` | full listing verification: parse, ruff, mypy |
+| `check_examples.sh` | full listing verification: parse, ruff, mypy, tests |
+| `tests/` | run the listings with intricate run-time behaviour; compare the two locales |
 | `data/anchors.json` | what the book claims about registry records and Python versions |
 | `data/registry_meta.json` | RAG World registry summary as of the last sync |
 | `tools/fetch_registry.py` | fetches the registry summary |
@@ -69,8 +70,8 @@ once the certificate is issued.
 The rule: **data updates automatically, prose changes only through review.**
 
 - `ci.yml` — on every push: the build is reproducible, and the listings of
-  both locales pass parsing, ruff, and mypy on Python 3.13, 3.14, and the
-  3.15 prerelease.
+  both locales pass parsing, ruff, mypy, and the tests on Python 3.13 and
+  3.14; 3.15 is checked too, but a failure there does not block.
 - `weekly.yml` — on Mondays, manually, or on a `registry-updated` event from
   rag-world: fetches the registry summary; on change, commits the data and
   redeploys the site (only the sync date in Appendix E.4 changes in the
@@ -97,5 +98,5 @@ RAG World registry data is distributed under CC BY 4.0 and is used with
 attribution. The licence for the book's text has not been chosen yet.
 
 *Note: code comments inside the book's Russian-locale listings are in
-Russian by design — they are part of the Russian text of the textbook.
+Russian by design: they are part of the Russian text of the textbook.
 The English locale carries the same listings with English comments.*

@@ -8,30 +8,34 @@ async def step(state: State, budget: Budget) -> tuple[State, Budget]:
         case Classify(question=q):
             match await route(q):
                 case "simple":
-                    return Generate(context=()), budget
+                    return Generate(question=q, single_pass=True), budget
                 case "single":
-                    return Retrieve(query=q), budget
+                    return Retrieve(question=q, query=q, single_pass=True), budget
                 case "multi":
-                    return Retrieve(query=q), budget
+                    return Retrieve(question=q, query=q), budget
                 case other:
-                    raise ValueError(f"неизвестный разряд {other!r}")
+                    raise ValueError(f"неизвестный класс вопроса {other!r}")
 
-        case Retrieve(query=q, context=ctx):
-            found = await search(q)
-            return Generate(context=ctx + tuple(found)), spend(budget, steps=1)
+        case Retrieve(question=q, query=text, context=ctx, single_pass=once):
+            found = await search(text)
+            ready = Generate(question=q, context=ctx + tuple(found), single_pass=once)
+            return ready, spend(budget, steps=1)
 
-        case Generate(context=ctx):
-            draft = await generate(ctx)
-            return Critique(draft=draft, context=ctx), spend(budget, tokens=len(draft))
+        case Generate(question=q, context=ctx, single_pass=once):
+            draft, tokens = await generate(q, ctx)
+            budget = spend(budget, tokens=tokens)
+            if once:
+                return Answer(text=draft), budget
+            return Critique(question=q, draft=draft, context=ctx), budget
 
-        case Critique(draft=d, context=ctx) if budget.exhausted:
+        case Critique(draft=d) if budget.exhausted:
             return Answer(text=d, partial=True), budget
 
-        case Critique(draft=d, context=ctx):
+        case Critique(question=q, draft=d, context=ctx):
             verdict = await grounded(d, ctx)
             if verdict.ok:
                 return Answer(text=d), budget
-            return Retrieve(query=verdict.probe, context=ctx), budget
+            return Retrieve(question=q, query=verdict.probe, context=ctx), budget
 
         case Answer():
             return state, budget

@@ -3,7 +3,7 @@ from typing import Self
 from pydantic import BaseModel, Field, model_validator
 
 class Extraction(BaseModel):
-    """Извлечение сведения из фрагмента. Отсутствие сведения является ответом."""
+    """Извлечение сведений из фрагмента. Отсутствие сведений — тоже ответ."""
     found: bool
     value: str | None = None
     quote: str | None = Field(default=None, description="дословная выдержка")

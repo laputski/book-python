@@ -3,19 +3,21 @@ from stubs import Chunk  # noqa: F401
 # --- the listing ---
 from collections.abc import Generator
 
-def adaptive_batcher(initial: int = 64) -> Generator[tuple[Chunk, ...], Chunk | int | None, int]:
-    """Отдаёт пакеты; принимает извне фрагмент либо новый размер пакета."""
-    size, total = initial, 0
+def adaptive_batcher(initial: int = 64) -> Generator[
+        tuple[Chunk, ...], Chunk | int | None, tuple[Chunk, ...]]:
+    """Принимает фрагмент либо новый размер пакета; отдаёт готовый пакет или пустой кортеж."""
+    size = initial
     buffer: list[Chunk] = []
+    ready: tuple[Chunk, ...] = ()
     while True:
-        chunk = yield tuple(buffer) if len(buffer) >= size else ()
-        if isinstance(chunk, int):        # вызывающий сообщил новый размер
-            size = max(1, chunk)
-            continue
-        if chunk is None:
-            break
-        buffer.append(chunk)
+        message = yield ready
+        ready = ()
+        if message is None:               # поток исчерпан, отдаём остаток
+            return tuple(buffer)
+        if isinstance(message, int):      # вызывающий сообщил новый размер
+            size = max(1, message)
+        else:
+            buffer.append(message)
         if len(buffer) >= size:
-            total += len(buffer)
-            buffer.clear()
-    return total
+            ready = tuple(buffer[:size])
+            del buffer[:size]

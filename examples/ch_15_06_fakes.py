@@ -12,7 +12,7 @@ class FakeRetriever:
     async def retrieve(self, query: str, k: int) -> list[Scored]:
         self._calls += 1
         if self._fail_after is not None and self._calls > self._fail_after:
-            raise SourceUnavailable("заглушка отказала по условию проверки")
+            raise SourceUnavailable("заглушка отказала по условию теста")
         words = set(query.lower().split())
         hits = [
             Scored(chunk=Chunk(id=cid, doc_id=cid, text=text),

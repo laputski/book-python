@@ -7,6 +7,6 @@ class Chunk(BaseModel):
     context: str = ""
 
 class Scored(BaseModel):
-    chunk: Chunk           # проверяется заново при каждом создании
+    chunk: Chunk           # модель внутри модели
     score: float
     source: str

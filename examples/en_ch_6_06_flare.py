@@ -11,15 +11,14 @@ async def answer_with_lookahead(question: str, budget: int = 4) -> AsyncIterator
     for _ in range(budget):
         async with aclosing(model.stream(build_prompt(question, context, written))) as parts:
             async for sentence, confidence in sentences_with_confidence(parts):
-                if confidence >= THRESHOLD:
-                    written.append(sentence)
-                    yield attach_citations(sentence, context)
-                    continue
-                # A low-confidence sentence is not emitted; it becomes a query.
-                probe = strip_uncertain_spans(sentence)
-                context = merge(context, await retrieve(probe))
-                break
+                if confidence < THRESHOLD:
+                    # A low-confidence sentence is not emitted; it becomes a query.
+                    probe = strip_uncertain_spans(sentence)
+                    break
+                written.append(sentence)
+                yield attach_citations(sentence, context)
             else:
-                return                       # the stream ran dry; the answer is complete
+                return                       # the stream has ended; the answer is complete
+        context = merge(context, await retrieve(probe))
     async for sentence in finish_without_lookahead(question, context, written):
         yield attach_citations(sentence, context)

@@ -105,8 +105,9 @@ class Cited:
     sources: tuple[str, ...] = ()
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class Answer:
+    kind: Literal["answer"] = "answer"
     text: str = ""
     partial: bool = False
 
@@ -143,30 +144,35 @@ class Budget:
         return self.spent_steps >= self.steps or self.spent_tokens >= self.tokens
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class Classify:
     kind: Literal["classify"] = "classify"
-    question: str = ""
+    question: str
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class Retrieve:
     kind: Literal["retrieve"] = "retrieve"
-    query: str = ""
+    question: str
+    query: str
     context: tuple[Scored, ...] = ()
+    single_pass: bool = False
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class Generate:
     kind: Literal["generate"] = "generate"
+    question: str
     context: tuple[Scored, ...] = ()
+    single_pass: bool = False
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class Critique:
     kind: Literal["critique"] = "critique"
-    draft: str = ""
-    context: tuple[Scored, ...] = ()
+    question: str
+    draft: str
+    context: tuple[Scored, ...]
 
 
 State = Classify | Retrieve | Generate | Critique | Answer
@@ -174,9 +180,9 @@ State = Classify | Retrieve | Generate | Critique | Answer
 
 class DraftScore(_BaseModel):
     draft_index: int
+    problem: str | None = None
     supported: bool
     score: float
-    problem: str | None = None
 
 
 # --- External services -------------------------------------------------------
@@ -377,7 +383,7 @@ def embed_one(text: str) -> np.ndarray: raise NotImplementedError
 def embed_batch(texts: Sequence[str]) -> np.ndarray: raise NotImplementedError
 async def search(query: str, k: int = 20, sources: Sequence[str] = ()) -> list[Scored]: raise NotImplementedError
 async def retrieve(query: str) -> list[Scored]: raise NotImplementedError
-async def generate(*args: Any, **kwargs: Any) -> str: raise NotImplementedError
+async def generate(*args: Any, **kwargs: Any) -> Any: raise NotImplementedError
 async def rerank(query: str, hits: Sequence[Scored]) -> list[Scored]: raise NotImplementedError
 async def compose(question: str, hits: Sequence[Scored], degraded: Sequence[str] = ()) -> Answer: raise NotImplementedError
 def explain(error: Exception) -> str: raise NotImplementedError
@@ -406,10 +412,10 @@ async def call_tool(name: str, args: dict[str, Any]) -> str: raise NotImplemente
 def json_schema_for(annotation: Any) -> dict[str, Any]: raise NotImplementedError
 def wrap_public_methods(cls: type) -> None: raise NotImplementedError
 def temporary_file() -> Any: raise NotImplementedError
-def healthy_only(sources: dict[str, Retriever]) -> dict[str, Retriever]: raise NotImplementedError
 async def fan_out(sources: dict[str, Retriever], query: str, k: int, budget: float = 1.5, limit: int = 8) -> Any: raise NotImplementedError
 async def run_search(conn: object, tx: Transaction, query: str, dump_to: Any = None) -> list[Scored]: raise NotImplementedError
 def reciprocal_rank_fusion(rankings: Sequence[Sequence[Scored]]) -> list[Scored]: raise NotImplementedError
+def fuse(rankings: Sequence[Sequence[Scored]]) -> list[Scored]: raise NotImplementedError
 def merge(*parts: Any) -> Any: raise NotImplementedError
 def as_hits(lists: Sequence[Sequence[str]], scale: float = 1.0) -> list[list[Scored]]: raise NotImplementedError
 def rrf_ids(rankings: Sequence[Sequence[Scored]], k: int = 10) -> list[str]: raise NotImplementedError

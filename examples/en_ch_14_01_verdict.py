@@ -3,10 +3,10 @@ from pydantic import BaseModel, Field
 
 class DraftScore(BaseModel):
     draft_index: Annotated[int, Field(ge=0, description="the draft's index")]
-    supported: Annotated[bool, Field(description="whether it rests on the given chunks")]
-    score: Annotated[float, Field(ge=0.0, le=1.0, description="the answer's fitness")]
     problem: Annotated[str | None, Field(default=None, max_length=200,
                                         description="what exactly is wrong, if anything")]
+    supported: Annotated[bool, Field(description="whether it rests on the given chunks")]
+    score: Annotated[float, Field(ge=0.0, le=1.0, description="the answer's fitness")]
 
 class Verdict(BaseModel):
     """Scoring the drafts and choosing the best."""

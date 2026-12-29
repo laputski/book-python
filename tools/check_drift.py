@@ -66,7 +66,8 @@ def check_python(report: list[str]) -> None:
                 f"revisit Chapter 1 and Appendix E")
         if name == baseline:
             support = str(cycle.get("support") or "")
-            if support and support < today:
+            # A baseline kept deliberately after its support ended is not drift.
+            if support and anchors.get("baseline_reviewed", "") < support < today:
                 report.append(
                     f"- the baseline Python {baseline} left active support "
                     f"({support}): revisit the baseline choice in Section 0.3")

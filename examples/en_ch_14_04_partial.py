@@ -43,3 +43,5 @@ async def partial_scores(parts: AsyncIterator[str]) -> AsyncIterator[DraftScore]
                 emitted += 1
             except ValidationError:
                 break
+    for item in json.loads(buffer).get("scores", [])[emitted:]:   # the last element, and a check of the whole
+        yield DraftScore.model_validate(item)

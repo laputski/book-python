@@ -1,7 +1,7 @@
 QUERY = """
 MATCH (a:Entity {id: $start})-[r:RELATES*1..3]-(b:Entity)
 WHERE b.kind IN $kinds
-RETURN b.id AS id, b.name AS name, length(r) AS distance
+RETURN b.id AS id, b.name AS name, min(size(r)) AS distance
 ORDER BY distance
 LIMIT $limit
 """

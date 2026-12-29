@@ -7,6 +7,6 @@ class Chunk(BaseModel):
     context: str = ""
 
 class Scored(BaseModel):
-    chunk: Chunk           # re-validated on every construction
+    chunk: Chunk           # a model inside a model
     score: float
     source: str

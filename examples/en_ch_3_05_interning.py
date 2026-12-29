@@ -8,5 +8,5 @@ def make_chunk(row: dict) -> Chunk:
         id=row["id"],
         doc_id=sys.intern(row["doc_id"]),      # few distinct values
         text=row["text"],                      # almost all distinct: do not pool
-        context=sys.intern(row["context"]),    # repeats within a document
+        context=row["context"],                # every chunk has its own explanation
     )

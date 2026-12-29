@@ -22,4 +22,5 @@ async def with_keepalive(source: AsyncGenerator[str, None],
     finally:
         if pending is not None:
             pending.cancel()
+            await asyncio.wait({pending})     # let the source stop first
         await source.aclose()

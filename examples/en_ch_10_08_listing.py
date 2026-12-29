@@ -1,7 +1,8 @@
 # Extracted from the book automatically. Lines above the mark are not part of the listing.
-from stubs import matrix, np, queries  # noqa: F401
+from stubs import np, vector  # noqa: F401
 # --- the listing ---
-scores = queries @ matrix.T          # the transpose is free; a copy happens inside
-# when repeated per query, keep a prepared layout instead:
-matrix_t = np.ascontiguousarray(matrix.T)
-scores = queries @ matrix_t          # no copying
+full = np.zeros((1_000_000, 256), dtype=np.float32)
+half = full[:, ::2]                    # a view: neighbouring numbers are apart
+scores = half @ vector                 # slow path: the numbers are not adjacent
+compact = np.ascontiguousarray(half)   # one copy, made at index build time
+scores = compact @ vector              # fast path

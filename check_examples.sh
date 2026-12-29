@@ -19,3 +19,4 @@ ruff check --select E9,F63,F7,F82,B,SIM,RUF,PIE,C4,PERF \
   --output-format concise examples
 python3 prepare_examples.py
 python3 -m mypy --config-file examples/mypy.ini examples
+python3 -m pytest -q -p no:cacheprovider tests

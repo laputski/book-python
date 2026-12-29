@@ -13,12 +13,14 @@ def budgeted_walk(graph: Graph, seeds: dict[str, float], *,
     visited: set[str] = set()
     spent = 0
 
-    while heap and spent < token_budget:
+    while heap:
         weight, level, node_id = heapq.heappop(heap)
         if node_id in visited:
             continue
         visited.add(node_id)
         node = graph.node(node_id)
+        if spent + node.token_cost > token_budget:
+            break
         spent += node.token_cost
         yield node
         if level >= depth:

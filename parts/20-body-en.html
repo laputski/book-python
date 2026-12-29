@@ -4870,7 +4870,8 @@ def dump(state: State, budget: Budget) -> str:
                       ensure_ascii=False)
 
 def restore_hit(item: dict[str, Any]) -> Scored:
-    return Scored(**(item | {"chunk": Chunk(**item["chunk"])}))
+    chunk = Chunk(**item.pop("chunk"))
+    return Scored(chunk=chunk, **item)
 
 def load(raw: str) -> tuple[State, Budget]:
     data = json.loads(raw)
@@ -4881,8 +4882,8 @@ def load(raw: str) -> tuple[State, Budget]:
     return cls(**payload), Budget(**data["budget"])</code></pre>
 <div class="gloss" data-level="2">
   <div><span class="at">line 15</span><p>JSON knows neither tuples nor classes: after reading, lists and dictionaries are left in their place. Nested objects are therefore restored explicitly. Without this step the state would be created without an error but would fail on the first access to a field of a chunk.</p></div>
-  <div><span class="at">line 22</span><p>The discriminator introduced with the states picks the class. There is no need to guess it from the set of fields or to store the class name separately.</p></div>
-  <div><span class="at">line 23</span><p>Restoration is strict on purpose: an extra field in the record raises an exception. A checkpoint written by an older version of the program should be rejected openly.</p></div>
+  <div><span class="at">line 23</span><p>The discriminator introduced with the states picks the class. There is no need to guess it from the set of fields or to store the class name separately.</p></div>
+  <div><span class="at">line 24</span><p>Restoration is strict on purpose: an extra field in the record raises an exception. A checkpoint written by an older version of the program should be rejected openly.</p></div>
 </div>
 </figure>
 

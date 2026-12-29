@@ -15,7 +15,8 @@ def dump(state: State, budget: Budget) -> str:
                       ensure_ascii=False)
 
 def restore_hit(item: dict[str, Any]) -> Scored:
-    return Scored(**(item | {"chunk": Chunk(**item["chunk"])}))
+    chunk = Chunk(**item.pop("chunk"))
+    return Scored(chunk=chunk, **item)
 
 def load(raw: str) -> tuple[State, Budget]:
     data = json.loads(raw)

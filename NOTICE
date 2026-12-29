@@ -1,0 +1,12 @@
+Advanced Python for RAG
+Copyright 2026 Alexander Laputski
+
+The code in this repository, that is, the listings of the book and the scripts
+that build and check it, is licensed under the Apache License, Version 2.0;
+see LICENSE.
+
+The text, diagrams, and images of the book are licensed separately under
+Creative Commons Attribution 4.0 International (CC BY 4.0); see LICENSE-TEXT.
+
+The registry data under data/ comes from RAG World, https://ragworld.org, and
+is distributed under CC BY 4.0.

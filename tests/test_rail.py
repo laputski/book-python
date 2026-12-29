@@ -65,7 +65,10 @@ addEventListener("load", async () => {
         // Two positions: the heading under the top bar, then scrolled out of sight.
         for (const offset of [60, -40]) {
           scrollTo(0, el.getBoundingClientRect().top + scrollY - offset); await frame();
-          const want = heads.findLast(h => h.getBoundingClientRect().top <= Math.max(120, innerHeight / 4)).id;
+          // At the very bottom the last section is current even if its heading is low.
+          const bottom = scrollY + innerHeight >= root.scrollHeight - 2;
+          const want = (bottom ? heads.at(-1) : heads.findLast(
+            h => h.getBoundingClientRect().top <= Math.max(120, innerHeight / 4))).id;
           if (idOf(here()) !== want) wrong.push([want, idOf(here())]);
         }
         const a = here();

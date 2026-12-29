@@ -13,6 +13,8 @@ hybrid, graph, adaptive, and agentic retrieval systems stand on.**
 [![site](https://img.shields.io/badge/read-python.ragworld.org-0072B2)](https://python.ragworld.org)
 [![python](https://img.shields.io/badge/python-3.13%20%7C%203.14-3776AB?logo=python&logoColor=white)](https://python.ragworld.org)
 [![languages](https://img.shields.io/badge/languages-EN%20%7C%20RU-555)](https://python.ragworld.org)
+[![text](https://img.shields.io/badge/text-CC%20BY%204.0-97CA00)](LICENSE-TEXT)
+[![code](https://img.shields.io/badge/code-Apache%202.0-97CA00)](LICENSE)
 [![data](https://img.shields.io/badge/registry%20data-CC%20BY%204.0-97CA00)](https://ragworld.org)
 
 **[Read it at python.ragworld.org →](https://python.ragworld.org)**
@@ -95,7 +97,16 @@ add one step to the rag-world data-pass workflow:
 ## Licensing
 
 RAG World registry data is distributed under CC BY 4.0 and is used with
-attribution. The licence for the book's text has not been chosen yet.
+attribution.
+
+The text and diagrams of the book, in both languages, are © 2026 Alexander
+Laputski and are distributed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the full terms are
+in [LICENSE-TEXT](LICENSE-TEXT). Credit them as: Alexander Laputski, "Advanced
+Python for Builders of RAG Systems", https://python.ragworld.org, CC BY 4.0.
+
+The code, that is, the listings and the repository scripts, is licensed under
+[Apache 2.0](LICENSE); see also [NOTICE](NOTICE).
 
 *Note: code comments inside the book's Russian-locale listings are in
 Russian by design: they are part of the Russian text of the textbook.
